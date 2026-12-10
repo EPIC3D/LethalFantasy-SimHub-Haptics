@@ -1,7 +1,7 @@
 using BepInEx.Configuration;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Central BepInEx settings for tuning event strength, zone balance, and
     // propagation without changing code. Values are read at runtime and clamped
@@ -21,6 +21,9 @@ namespace MyFirstPlugin
         private static ConfigEntry<float> _growthIntensityAt1440Meters;
         private static ConfigEntry<float> _growthIntensityAt23040Meters;
         private static ConfigEntry<float> _growthBassGain;
+        private static ConfigEntry<float> _heartbeatBassGain;
+        private static ConfigEntry<bool> _bassFootsteps, _bassGrowth, _bassLift, _bassFootMassage, _bassHeartbeat, _bassImpacts;
+        private static ConfigEntry<float> _impactBassGain;
         private static ConfigEntry<float> _heartbeatMotorIntensity;
         private static ConfigEntry<float> _elevatedHeartbeatMotorIntensity;
         private static ConfigEntry<float> _heartbeatPulseDurationMs;
@@ -156,6 +159,22 @@ namespace MyFirstPlugin
                 "Haptics - Growth", "BassGain", 0.18f,
                 "Spare Bass Shaker gain for growth (0-1).");
 
+            // One place to choose what the Bass Shaker plays (e.g. footsteps only).
+            const string bassSection = "Haptics - Bass Shaker";
+            _bassFootsteps = config.Bind(bassSection, "Footsteps", true, "Footsteps on the Bass Shaker.");
+            _bassGrowth = config.Bind(bassSection, "Growth", true, "Growth on the Bass Shaker.");
+            _bassLift = config.Bind(bassSection, "Lift", true, "Lift / set-down on the Bass Shaker.");
+            _bassFootMassage = config.Bind(bassSection, "FootMassage", true, "Foot massage pressure on the Bass Shaker.");
+            _bassHeartbeat = config.Bind(bassSection, "Heartbeat", true, "Heartbeat (hug) on the Bass Shaker.");
+            _bassImpacts = config.Bind(bassSection, "Impacts", true,
+                "Stomp hits, trap explosions, damage and knockback on the Bass Shaker.");
+            _heartbeatBassGain = config.Bind(
+                "Haptics - Heartbeat", "BassGain", 0.45f,
+                "Spare Bass Shaker gain for the heartbeat while held in a hug (0-1, 0 = off).");
+            _impactBassGain = config.Bind(
+                "Haptics - Impacts", "BassGain", 0.70f,
+                "Spare Bass Shaker gain for stomp hits, trap explosions, damage and knockback (0-1, 0 = off).");
+
             _heartbeatMotorIntensity = config.Bind(
                 "Haptics - Heartbeat", "MotorIntensity", 0.28f,
                 "Peak normalized heartbeat intensity for a normal heartbeat on the active side (0-1).");
@@ -192,14 +211,18 @@ namespace MyFirstPlugin
         internal static float FootstepLowerBackGain => Read(_footstepLowerBackGain, 1.35f, 0f, 2f);
         internal static float FootstepMidBackGain => Read(_footstepMidBackGain, 1f, 0f, 2f);
         internal static float FootstepUpperBackGain => Read(_footstepUpperBackGain, 0.9f, 0f, 2f);
-        internal static float FootstepBassGain => Read(_footstepBassGain, 0.85f, 0f, 2f);
+        internal static float FootstepBassGain => On(_bassFootsteps) ? Read(_footstepBassGain, 0.85f, 0f, 2f) : 0f;
         internal static float ZoneDelaySeconds => Read(_zoneDelaySeconds, 0.06f, 0f, 0.2f);
         internal static float GrowthRateForFullResponse => Read(_growthRateForFullResponse, 0.05f, 0.001f, 1f);
         internal static float GrowthIntensityAt30Meters => Read(_growthIntensityAt30Meters, 0.01f, 0f, 1f);
         internal static float GrowthIntensityAt90Meters => Read(_growthIntensityAt90Meters, 0.05f, 0f, 1f);
         internal static float GrowthIntensityAt1440Meters => Read(_growthIntensityAt1440Meters, 0.5f, 0f, 1f);
         internal static float GrowthIntensityAt23040Meters => Read(_growthIntensityAt23040Meters, 1f, 0f, 1f);
-        internal static float GrowthBassGain => Read(_growthBassGain, 0.18f, 0f, 1f);
+        private static bool On(ConfigEntry<bool> e) => e == null || e.Value;
+
+        internal static float GrowthBassGain => On(_bassGrowth) ? Read(_growthBassGain, 0.18f, 0f, 1f) : 0f;
+        internal static float HeartbeatBassGain => On(_bassHeartbeat) ? Read(_heartbeatBassGain, 0.45f, 0f, 1f) : 0f;
+        internal static float ImpactBassGain => On(_bassImpacts) ? Read(_impactBassGain, 0.70f, 0f, 1f) : 0f;
         internal static float HeartbeatMotorIntensity => Read(_heartbeatMotorIntensity, 0.28f, 0f, 1f);
         internal static float ElevatedHeartbeatMotorIntensity =>
             Read(_elevatedHeartbeatMotorIntensity, 0.30f, 0f, 1f);
@@ -217,7 +240,7 @@ namespace MyFirstPlugin
         internal static float LapWaveDelaySeconds => Read(_lapWaveDelaySeconds, 0.12f, 0f, 0.4f);
         internal static float FootMassagePressureIntensity =>
             Read(_footMassagePressureIntensity, 0.38f, 0f, 1f);
-        internal static float FootMassageBassGain => Read(_footMassageBassGain, 0.30f, 0f, 1f);
+        internal static float FootMassageBassGain => On(_bassFootMassage) ? Read(_footMassageBassGain, 0.30f, 0f, 1f) : 0f;
         internal static float FootMassageStepIntensity => Read(_footMassageStepIntensity, 0.75f, 0f, 1f);
         internal static float FootMassageCrushIntensity => Read(_footMassageCrushIntensity, 0.90f, 0f, 1f);
         internal static float InteractionProximityFalloffRatio =>
@@ -225,7 +248,7 @@ namespace MyFirstPlugin
         internal static float PetMotorFloor => Read(_petMotorFloor, 0.25f, 0f, 0.8f);
         internal static float FootMassageContrast => Read(_footMassageContrast, 1.6f, 1f, 3f);
         internal static float LiftIntensity => Read(_liftIntensity, 0.60f, 0f, 1f);
-        internal static float LiftBassGain => Read(_liftBassGain, 0.50f, 0f, 1f);
+        internal static float LiftBassGain => On(_bassLift) ? Read(_liftBassGain, 0.50f, 0f, 1f) : 0f;
         internal static float LiftAccelerationForFullResponse =>
             Read(_liftAccelerationForFullResponse, 4f, 0.5f, 30f);
         internal static float LapIdleLevel => Read(_lapIdleLevel, 0.45f, 0f, 1f);

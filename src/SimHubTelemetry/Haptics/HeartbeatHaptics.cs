@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     [HarmonyPatch(typeof(GiantessExpressionManager), "LateUpdate")]
     internal static class HeartbeatHaptics

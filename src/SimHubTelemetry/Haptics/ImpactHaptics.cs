@@ -2,7 +2,7 @@ using HarmonyLib;
 using System;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Adds event-specific impact pulses to the shared mixer. Each patch observes
     // a confirmed game event and contributes its source side when available;

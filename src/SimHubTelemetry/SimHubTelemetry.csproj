@@ -14,8 +14,8 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>SimHubTelemetry</AssemblyName>
-    <RootNamespace>MyFirstPlugin</RootNamespace>
-    <Version>1.2.0</Version>
+    <RootNamespace>SimHubTelemetry</RootNamespace>
+    <Version>1.3.0</Version>
     <Product>LethalFantasy SimHub Haptics</Product>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>

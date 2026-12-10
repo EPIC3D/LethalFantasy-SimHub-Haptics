@@ -10,12 +10,12 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     [BepInPlugin(
         "com.epicopy.copilot.simhubtelemetry",
         "Epicopy + Copilot SimHub Telemetry",
-        "1.2.0")]
+        "1.3.0")]
     public class Plugin : BaseUnityPlugin
     {
         private const string SimHubHost = "127.0.0.1";
@@ -117,6 +117,7 @@ namespace MyFirstPlugin
             UnityEngine.SceneManagement.Scene previous,
             UnityEngine.SceneManagement.Scene next)
         {
+            SetPaused(false);
             InteractionHaptics.ResetAll();
             HapticMixer.Reset();
             LogDebug("Scene changed to '" + next.name + "'; haptic outputs reset to zero.");
@@ -140,10 +141,17 @@ namespace MyFirstPlugin
             {
                 // Keep the packet current at 60+ Hz, including between detected events.
                 double sessionTime = _sessionClock.Elapsed.TotalSeconds;
-                HapticMixer.Tick(sessionTime);
+                bool paused = IsPaused;
+                if (!paused)
+                    HapticMixer.Tick(GetSessionTimeSeconds());
                 _telemetryPacket.PacketsCounter++;
                 _telemetryPacket.SessionTimeSeconds = sessionTime;
-                CopyChannelInputsToPacket();
+                _telemetryPacket.IsSessionPaused = (byte)(paused ? 1 : 0);
+                // While paused the mixer state is kept but zero is sent.
+                if (paused)
+                    ZeroPacketChannels();
+                else
+                    CopyChannelInputsToPacket();
 
                 try
                 {
@@ -205,6 +213,19 @@ namespace MyFirstPlugin
             _telemetryPacket.HapticSeatRight = Clamp01(TelemetryInputs.HapticSeatRight);
         }
 
+        private static void ZeroPacketChannels()
+        {
+            _telemetryPacket.BassShaker = 0f;
+            _telemetryPacket.HapticUpperBackLeft = 0f;
+            _telemetryPacket.HapticUpperBackRight = 0f;
+            _telemetryPacket.HapticMidBackLeft = 0f;
+            _telemetryPacket.HapticMidBackRight = 0f;
+            _telemetryPacket.HapticLowerBackLeft = 0f;
+            _telemetryPacket.HapticLowerBackRight = 0f;
+            _telemetryPacket.HapticSeatLeft = 0f;
+            _telemetryPacket.HapticSeatRight = 0f;
+        }
+
         private static string FormatChannelValues()
         {
             return "Bass=" + _telemetryPacket.BassShaker.ToString("0.00") +
@@ -224,9 +245,47 @@ namespace MyFirstPlugin
                 Log?.LogInfo("[Debug] " + message);
         }
 
+        // Haptic time stops while the game is paused (ESC menu), so pulses, waves
+        // and timers resume exactly where they were instead of running out unseen.
+        private static readonly object PauseSync = new object();
+        private static bool _paused;
+        private static double _pauseStartedAt;
+        private static double _pausedTotal;
+
+        internal static bool IsPaused
+        {
+            get { lock (PauseSync) return _paused; }
+        }
+
+        internal static void SetPaused(bool paused)
+        {
+            if (_sessionClock == null)
+                return;
+            lock (PauseSync)
+            {
+                if (_paused == paused)
+                    return;
+                double raw = _sessionClock.Elapsed.TotalSeconds;
+                if (paused)
+                    _pauseStartedAt = raw;
+                else
+                    _pausedTotal += raw - _pauseStartedAt;
+                _paused = paused;
+            }
+            LogDebug(paused
+                ? "Game paused; haptic outputs held at zero."
+                : "Game resumed; haptics continue.");
+        }
+
         internal static double GetSessionTimeSeconds()
         {
-            return _sessionClock != null ? _sessionClock.Elapsed.TotalSeconds : 0.0;
+            if (_sessionClock == null)
+                return 0.0;
+            lock (PauseSync)
+            {
+                double raw = _sessionClock.Elapsed.TotalSeconds;
+                return (_paused ? _pauseStartedAt : raw) - _pausedTotal;
+            }
         }
 
         private static float Clamp01(float value)

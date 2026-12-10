@@ -1,7 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Creates a normalized pulse from the game's footstep shake data. Intensity
     // depends on shake strength, scale, and distance falloff; foot position adds

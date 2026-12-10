@@ -2,7 +2,7 @@ using HarmonyLib;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Measures actual scale changes after Giantess.UpdateScale. It maps the
     // growth rate to a 0..1 intensity, so separate growth bursts and pauses

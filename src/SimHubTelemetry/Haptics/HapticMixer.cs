@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Mixes event pulses into normalized HF8 outputs on the UDP sender thread.
     // Footsteps travel between motor zones with delays, while growth creates a
@@ -61,6 +61,9 @@ namespace MyFirstPlugin
         {
             if (intensity <= 0f)
                 return;
+            // Impacts (stomp hit, trap, damage, knockback) also reach the Bass Shaker.
+            if (bassScale <= 0f && category != "Footstep")
+                bassScale = HapticTuning.ImpactBassGain;
 
             lock (Sync)
             {
@@ -268,6 +271,8 @@ namespace MyFirstPlugin
 
                 float envelope = GetEnvelope(age, pulse.Duration);
                 float strength = pulse.MotorIntensity * envelope;
+                // The heartbeat on the Bass Shaker: a soft thump on every beat, no side.
+                bass = Math.Max(bass, envelope * HapticTuning.HeartbeatBassGain);
                 if (pulse.LeftSide)
                 {
                     upperLeft = Math.Max(upperLeft, strength);

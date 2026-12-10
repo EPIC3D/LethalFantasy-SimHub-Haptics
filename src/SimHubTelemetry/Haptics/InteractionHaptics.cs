@@ -3,7 +3,7 @@ using System;
 using System.Reflection;
 using UnityEngine;
 
-namespace MyFirstPlugin
+namespace SimHubTelemetry
 {
     // Measures the giantess hand / foot motion during the Akipo interaction events
     // (Pet, Lap, Foot massage) and feeds continuous signals into the mixer.

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.3.0
+
+For **LethalFantasy beta 1.0.3** (1.0.2 also works). Tested with SimHub 9.13.8.
+No SimHub profile or `.simdef` change is needed; existing config files keep
+working (new keys are added with defaults).
+
+- Bass Shaker: the heartbeat (while held in a hug) and impacts (stomp hit, trap explosion, damage,
+  knockback) now also drive the Bass Shaker channel. New settings `[Haptics - Heartbeat] BassGain`
+  (default 0.45) and `[Haptics - Impacts] BassGain` (default 0.70). Not tested on hardware yet.
+- New `[Haptics - Bass Shaker]` section: one on/off switch per event (`Footsteps`, `Growth`, `Lift`,
+  `FootMassage`, `Heartbeat`, `Impacts`, all on by default), e.g. to feel only footsteps on the shaker.
+  The motors are not affected.
+- Fixed: motors kept vibrating at their last value while the ESC pause menu was
+  open. They are now held at zero while paused, and pulses, waves and timers
+  continue where they stopped when the game resumes.
+- Docs: new troubleshooting section in INSTALL.md for when SimHub shows the
+  game as running but no signal arrives (moved, deleted or regenerated
+  `.simdef`).
+
 ## 1.2.0
 
 For **LethalFantasy beta 1.0.2**. No SimHub profile or `.simdef` change is
