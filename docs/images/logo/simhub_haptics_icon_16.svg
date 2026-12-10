@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+<style>.bg{fill:#1c1b1a}.spike{fill:#34323a}.shoe{fill:#2ee0c4}.glow{fill:#2ee0c4}.earth{fill:#3a3833}</style>
+<defs><clipPath id="clip"><rect width="160" height="160" rx="40"/></clipPath></defs>
+<rect class="bg" width="16" height="16" rx="4"/>
+<g transform="scale(0.1)"><g clip-path="url(#clip)">
+  <path class="spike" d="M28 -4 L80 -8 C70 30 62 80 60 134 L48 134 C46 80 40 30 28 -4 Z"/>
+  <path class="shoe" d="M-20 -20 L92 -20 L92 4 C86 16 76 20 66 21 C40 24 10 30 -20 44 Z"/>
+  <path class="earth" d="M-10 116 Q20 108 34 126 Q44 142 54 142 Q64 142 74 126 Q90 104 110 112 Q130 120 170 108 L170 170 L-10 170 Z"/>
+  <ellipse class="glow" cx="54" cy="138" rx="22" ry="7"/>
+</g></g>
+</svg>

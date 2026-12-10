@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo/simhub_haptics_banner.svg" alt="SimHub Haptics" width="600"></p>
+
 # LethalFantasy SimHub Haptics
 
 A BepInEx plugin for **LethalFantasy** that turns in-game events into haptic
@@ -12,22 +14,25 @@ drive the physical motors.
 ### How it works
 
 ```mermaid
-flowchart LR
-    subgraph PC["Your PC"]
-        direction LR
-        subgraph GAME["LethalFantasy (game)"]
-            EV["Game events<br/>footsteps, growth, hug,<br/>pet, lap, impacts..."]
-            PL["SimHubTelemetry.dll<br/>(BepInEx plugin)<br/>mixes 9 channels, 0..1"]
-            EV --> PL
-        end
-        subgraph SH["SimHub"]
-            DEF["LethalFantasy.simdef<br/>(game definition)<br/>listens on UDP 5000"]
-            FX["ShakeIt Motors<br/>Custom Effects<br/>100 * Custom_Haptic..."]
-            DEF -- "GameRawData.Custom_*" --> FX
-        end
-        PL -- "UDP 127.0.0.1:5000<br/>every 15 ms" --> DEF
+flowchart TB
+    subgraph GAME["LethalFantasy (game)"]
+        EV["Game events<br/>footsteps, growth, hug, pet, lap, impacts..."]
+        PL["SimHubTelemetry.dll (BepInEx plugin)<br/>mixes 9 channels, 0..1"]
+        EV --> PL
     end
-    FX -- "USB" --> HW["Haptic vest / seat<br/>(8 motors)<br/>+ optional bass shaker"]
+    subgraph SH["SimHub"]
+        DEF["LethalFantasy.simdef (game definition)<br/>listens on UDP 5000"]
+        FX["ShakeIt Motors Custom Effects<br/>100 * Custom_Haptic..."]
+        DEF -- "GameRawData.Custom_*" --> FX
+    end
+    HW["Haptic vest / seat<br/>8 motors + optional bass shaker"]
+    PL -- "UDP 127.0.0.1:5000, every 15 ms" --> DEF
+    FX -- "USB" --> HW
+
+    classDef box fill:transparent,stroke:#8b949e,stroke-width:1px
+    classDef group fill:transparent,stroke:#8b949e,stroke-width:1px,stroke-dasharray:4 3
+    class EV,PL,DEF,FX,HW box
+    class GAME,SH group
 ```
 
 1. **The plugin** runs inside the game and turns game events into nine
@@ -50,8 +55,8 @@ flowchart LR
 | Menu pickup (Akipo, Twins) | A squeeze when picked up and pokes while held |
 | Lift / set-down | A G-force feel on the seat when you are lifted or lowered |
 
-Supports **LethalFantasy beta 1.0.2** (and multiple giantesses at once, e.g. the
-Twins). Version 1.0.0 targeted Alpha v9.1.0.
+Supports **LethalFantasy beta 1.0.2-1.0.3** (and multiple giantesses at once,
+e.g. the Twins). Version 1.0.0 targeted Alpha v9.1.0.
 
 **LethalFantasy** is made by **LadyAlice** – support the original game on
 [Patreon](https://www.patreon.com/cw/LadyAliceR18). This is an unofficial
