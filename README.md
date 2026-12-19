@@ -85,7 +85,7 @@ including the SimHub ShakeIt setup.
 
 Short version:
 
-1. Install **BepInEx 5 (x64)** into the LethalFantasy folder and start the game once.
+1. Install **[BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, 5.4.x)** into the LethalFantasy folder and start the game once.
 2. Copy `SimHubTelemetry.dll` into `<LethalFantasy>\BepInEx\plugins\`.
 3. Import `LethalFantasy.simdef` in SimHub.
 4. Import `LethalFantasy-HF8.siprofile` in ShakeIt Motors (or create the two
