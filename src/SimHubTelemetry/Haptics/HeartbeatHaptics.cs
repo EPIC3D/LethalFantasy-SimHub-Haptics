@@ -23,6 +23,7 @@ namespace SimHubTelemetry
         private static readonly Dictionary<int, bool> LastPulseStates = new Dictionary<int, bool>();
         private static bool _missingFieldsWarningLogged;
         private static bool _playerHeldInHug;
+        internal static bool IsActive => _playerHeldInHug;
         private static bool _nextPulseOnLeft = true;
         private static double _lastGamePulseAt = -1.0;
         private static double _fallbackPulseIntervalSeconds = 0.5;

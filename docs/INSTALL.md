@@ -40,7 +40,7 @@ so you need the **BepInEx 5.4.x, Windows x64** build.
 You should see:
 
 ```
-Loading [Epicopy + Copilot SimHub Telemetry 1.3.0]
+Loading [Epicopy + Copilot SimHub Telemetry 1.3.1]
 First SimHub UDP telemetry packet sent (91 bytes).
 Haptic event patches active: Armature.PlayFootstepScreenShake, Giantess.UpdateScale, ...
 SimHub UDP telemetry sender initialized for 127.0.0.1:5000.
@@ -134,6 +134,10 @@ and select the sound output the amplifier is connected to.
   shaker too.
 - Choose which events the shaker plays in the plugin's `.cfg`, section
   `[Haptics - Bass Shaker]` (e.g. only `Footsteps = true`).
+
+**Free or licensed SimHub:** both work without any setting. With the licensed
+edition the effects are more precise, see
+[SimHub edition](CONFIGURATION.md#simhub-edition).
 
 ## 5. Test
 

@@ -29,7 +29,7 @@ BassGain = 0.18              # 0..1
 [Haptics - Heartbeat]
 MotorIntensity = 0.28        # 0..1, normal heartbeat
 ElevatedMotorIntensity = 0.3 # 0..1, flustered heartbeat
-PulseDurationMs = 180        # 30..300
+PulseDurationMs = 180        # 30..300, see "SimHub edition"
 
 [Haptics - Impacts]
 TrapExplosionIntensity = 0.4
@@ -60,6 +60,15 @@ LiftBassGain = 0.5                     # 0..1
 LiftAccelerationForFullResponse = 4    # m/s^2
 LiftMaxPlausibleAcceleration = 20      # m/s^2, above = scene transition
 LiftTeleportDistance = 1.5             # m per frame, above = camera cut
+
+[Haptics - Handle With Care]
+# only used with that mod, all 0..1, 0 = off
+BounceIntensity = 0.6                  # hardest landing
+JoltIntensity = 0.6                    # stamps and jolts
+SqueezeIntensity = 0.55                # short squeezes
+PressIntensity = 0.35                  # slow pressure from one or both sides
+CrushIntensity = 1.0                   # the most intense moments
+GrowlIntensity = 0.4                   # growling
 
 [Haptics - Propagation]
 DelayBetweenZonesSeconds = 0.06  # 0..0.2
@@ -94,6 +103,11 @@ direction biases left vs. right. The pulse starts at the seat and travels up
 through the four zones, `DelayBetweenZonesSeconds` apart. Every giantess' steps
 are handled independently, so with two giantesses you feel steps from both
 directions.
+
+The pulse belongs to the ground shake, not to the sound. With the *RealityCheck*
+mod and its `QuakeDelay` on, a far step is therefore felt when its ground wave
+reaches you: after you see the foot land, and before you hear it. A step that
+another mod keeps from shaking the ground is not felt.
 
 ### Growth
 
@@ -150,6 +164,49 @@ closest distance seen, so the feel does not depend on giantess size or shoe type
 The lift signal ignores per-frame jumps over `LiftTeleportDistance` and
 accelerations over `LiftMaxPlausibleAcceleration` (scene fades), and stays quiet
 for 0.4 s at the start of an interaction.
+
+## Handle With Care (optional mod)
+
+With the *Handle With Care* mod installed (0.10.0 or later), its own scenes are
+felt as well. Without it this part stays off and nothing else changes. Which
+scenes there are is for you to find out; this is how they are translated:
+
+| The mod reports | What you feel | Zones | Setting |
+| --- | --- | --- | --- |
+| A stroke of her hand | One stroke, gliding from shoulder to shoulder | Upper back | `PetIntensity` |
+| Her lap, a hug | A caress wave with each stroke, a breathing swell in between | All zones | `LapCaressIntensity`, `LapIdleLevel` |
+| A heartbeat | Lub-dub, left and right, at her own pace | Same as the hug heartbeat | `[Haptics - Heartbeat]` |
+| Being carried | Lift and set-down measured against her size; long rocking gets softer | Seat strongest | `LiftIntensity` |
+| Pressure | Slow, wandering between left and right | Lower back and seat | `PressIntensity` |
+| A squeeze, a single press | A short whole-body pulse by its strength | All zones | `SqueezeIntensity` |
+| A stamp, a jolt | A hit by its strength; stamps strongest on the seat | All zones | `JoltIntensity` |
+| A landing | A hit by its speed; the flight itself is silent | Seat strongest, fading upward | `BounceIntensity` |
+| A growl | An uneven rumble, as loud as you hear it | Lower back, seat, bass | `GrowlIntensity` |
+| The most intense moments | Whole sides or single zones in turn, at up to full strength | One part at a time | `CrushIntensity` |
+
+Most of these scenes are only camera, sound and picture, so the mod's own signals
+drive them instead of measured motion. For 0.10.0, which has no such signals, its
+scene state is read directly.
+
+## SimHub edition
+
+The plugin sends about 64 packets a second, all the time. SimHub's free edition
+updates its outputs 10 times a second and the
+[licensed one](https://www.simhubdash.com/get-a-license/) up to 60 times. Its log
+shows the same for ShakeIt Motors with an HF8: 10 and about 60 updates a second.
+Nothing has to be set for either: SimHub simply takes the latest packet.
+
+What that means for the effects, calculated with the default settings:
+
+| | Free, 10 a second | Licensed, 60 a second |
+| --- | --- | --- |
+| Strength that arrives | Full | Full |
+| Starts late by | About 60 ms, at most 115 | About 16 ms, at most 32 |
+| A 180 ms heartbeat lasts | 100 to 200 ms, varying | 150 to 185 ms |
+
+With the free edition, keep `[Haptics - Heartbeat] PulseDurationMs` at 120 or more:
+shorter beats can fall between two updates and get lost. With the licensed one 60 is
+enough.
 
 ## Zeroing
 

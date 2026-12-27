@@ -217,7 +217,7 @@ namespace SimHubTelemetry
             HapticMixer.ReportLift(0f, 0f);
         }
 
-        private sealed class LiftMeter
+        internal sealed class LiftMeter
         {
             private const float SettleSeconds = 0.4f;
             private const float RestartSettleSeconds = 0.15f;
@@ -228,6 +228,14 @@ namespace SimHubTelemetry
             private bool _hasData;
             private float _rawVelocity;
             private bool _hasRawVelocity;
+            private readonly bool _dropCuts;
+
+            // Without dropCuts a very fast movement counts as real: for scenes in which
+            // the player cannot be moved by a cut.
+            internal LiftMeter(bool dropCuts = true)
+            {
+                _dropCuts = dropCuts;
+            }
 
             internal void Reset()
             {
@@ -237,8 +245,9 @@ namespace SimHubTelemetry
                 _acceleration = 0f;
             }
 
-            // Returns a signed 0..1 strength (sign = direction of acceleration).
-            internal float Update(Vector3 position, float dt)
+            // Returns a signed 0..1 strength (sign = direction of acceleration). The limits
+            // fit a giantess of the usual size; "size" is how many times larger she is.
+            internal float Update(Vector3 position, float dt, float size = 1f)
             {
                 if (!_hasData || dt <= 0f)
                 {
@@ -248,7 +257,7 @@ namespace SimHubTelemetry
                     return 0f;
                 }
 
-                Vector3 delta = position - _last;
+                Vector3 delta = (position - _last) / size;
                 _last = position;
                 float velocity = delta.y / dt;
                 float previous = _velocity;
@@ -261,7 +270,7 @@ namespace SimHubTelemetry
                 // The jump test compares raw frame velocities, so steady motion
                 // after a restart is not mistaken for another jump.
                 if (delta.magnitude > HapticTuning.LiftTeleportDistance ||
-                    (hadRaw && Mathf.Abs(velocity - previousRaw) / dt >
+                    (_dropCuts && hadRaw && Mathf.Abs(velocity - previousRaw) / dt >
                         HapticTuning.LiftMaxPlausibleAcceleration * 4f))
                 {
                     Restart(0f);
@@ -272,7 +281,7 @@ namespace SimHubTelemetry
                 _velocity = Smooth(_velocity, velocity, dt, 0.06f, 0.06f);
                 float acceleration = (_velocity - previous) / dt;
                 _acceleration = Smooth(_acceleration, acceleration, dt, 0.08f, 0.08f);
-                if (Mathf.Abs(_acceleration) > HapticTuning.LiftMaxPlausibleAcceleration)
+                if (_dropCuts && Mathf.Abs(_acceleration) > HapticTuning.LiftMaxPlausibleAcceleration)
                 {
                     Plugin.LogDebug("Lift ignored: implausible acceleration " +
                         Mathf.Abs(_acceleration).ToString("0.0") + " m/s^2 (scene transition?).");
@@ -623,13 +632,15 @@ namespace SimHubTelemetry
         }
     }
 
+    // Another mod may play the pickup backwards. The message comes again then, but the mod
+    // stops it: nobody is grabbed.
     [HarmonyPatch(typeof(GiantessBehaviourGrabPlayer), "OnMessageReceived")]
     internal static class GrabPlayerMessageHaptics
     {
         [HarmonyPostfix]
-        private static void Postfix(GiantessAI __0, string __1)
+        private static void Postfix(GiantessAI __0, string __1, bool __runOriginal)
         {
-            if (__1 == "grab")
+            if (__runOriginal && __1 == "grab")
                 GrabHaptics.OnGrab(__0);
         }
     }
@@ -638,9 +649,9 @@ namespace SimHubTelemetry
     internal static class GrabPlayerBackgroundMessageHaptics
     {
         [HarmonyPostfix]
-        private static void Postfix(GiantessAI __0, string __1)
+        private static void Postfix(GiantessAI __0, string __1, bool __runOriginal)
         {
-            if (__1 == "grab")
+            if (__runOriginal && __1 == "grab")
                 GrabHaptics.OnGrab(__0);
         }
     }

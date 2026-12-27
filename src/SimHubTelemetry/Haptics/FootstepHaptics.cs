@@ -6,6 +6,11 @@ namespace SimHubTelemetry
     // Creates a normalized pulse from the game's footstep shake data. Intensity
     // depends on shake strength, scale, and distance falloff; foot position adds
     // a left/right motor bias for the mixer.
+    //
+    // The pulse belongs to the ground shake, so it only comes when the game really does
+    // it. Other mods may mute a step, or hold it back until its ground wave arrives:
+    // RealityCheck stops the call of a far step and repeats it later. Harmony runs this
+    // patch both times; going last, it knows which of the two calls is the real one.
     [HarmonyPatch(typeof(Armature), "PlayFootstepScreenShake")]
     internal static class FootstepHaptics
     {
@@ -14,12 +19,17 @@ namespace SimHubTelemetry
         private static bool _shockwaveWarningLogged;
 
         [HarmonyPrefix]
+        [HarmonyPriority(Priority.Last)]
         private static void Prefix(
             Armature __instance,
             float volumeModifier,
             float playerDistance,
-            float scale)
+            float scale,
+            bool __runOriginal)
         {
+            if (!__runOriginal)
+                return;
+
             HapticMixer.RecordFootstepPatchCall();
 
             if (__instance == null || __instance.giantess == null ||

@@ -52,5 +52,13 @@ GrabIntensity = 0.45
 PokeIntensity = 0.75
 PokeMinimumDipRatio = 0.35
 
+[Haptics - Handle With Care]
+BounceIntensity = 0.6
+JoltIntensity = 0.6
+SqueezeIntensity = 0.55
+PressIntensity = 0.35
+CrushIntensity = 1.0
+GrowlIntensity = 0.4
+
 [Haptics - Propagation]
 DelayBetweenZonesSeconds = 0.06

@@ -118,6 +118,26 @@ namespace SimHubTelemetry
                 "Haptics - Interactions", "PokeMinimumDipRatio", 0.35f,
                 "How much closer (fraction) a hand must dart toward the player to count as a poke (0.05-0.9).");
 
+            _bounceIntensity = config.Bind(
+                "Haptics - Handle With Care", "BounceIntensity", 0.6f,
+                "Hardest landing (0-1, 0 = off). Only used with the Handle With Care mod.");
+
+            _joltIntensity = config.Bind(
+                "Haptics - Handle With Care", "JoltIntensity", 0.6f,
+                "Stamps and jolts (0-1, 0 = off). Only used with the Handle With Care mod.");
+            _squeezeIntensity = config.Bind(
+                "Haptics - Handle With Care", "SqueezeIntensity", 0.55f,
+                "Short squeezes (0-1, 0 = off). Only used with the Handle With Care mod.");
+            _pressIntensity = config.Bind(
+                "Haptics - Handle With Care", "PressIntensity", 0.35f,
+                "Slow pressure from one or both sides (0-1, 0 = off). Only used with the Handle With Care mod.");
+            _crushIntensity = config.Bind(
+                "Haptics - Handle With Care", "CrushIntensity", 1.0f,
+                "The most intense moments, up to the full range of every motor (0-1, 0 = off). Only used with the Handle With Care mod.");
+            _growlIntensity = config.Bind(
+                "Haptics - Handle With Care", "GrowlIntensity", 0.4f,
+                "Growling (0-1, 0 = off). Only used with the Handle With Care mod.");
+
             _footstepIntensityMultiplier = config.Bind(
                 "Haptics - Footsteps", "IntensityMultiplier", 2.0f,
                 "Overall footstep strength multiplier (0-5).");
@@ -255,6 +275,13 @@ namespace SimHubTelemetry
         internal static float LapIdleBreathSeconds => Read(_lapIdleBreathSeconds, 4f, 1f, 10f);
         internal static float LiftMaxPlausibleAcceleration =>
             Read(_liftMaxPlausibleAcceleration, 20f, 4f, 60f);
+        private static ConfigEntry<float> _bounceIntensity, _joltIntensity, _squeezeIntensity, _pressIntensity, _growlIntensity, _crushIntensity;
+        internal static float JoltIntensity => Read(_joltIntensity, 0.6f, 0f, 1f);
+        internal static float SqueezeIntensity => Read(_squeezeIntensity, 0.55f, 0f, 1f);
+        internal static float PressIntensity => Read(_pressIntensity, 0.35f, 0f, 1f);
+        internal static float CrushIntensity => Read(_crushIntensity, 1f, 0f, 1f);
+        internal static float GrowlIntensity => Read(_growlIntensity, 0.4f, 0f, 1f);
+        internal static float BounceIntensity => Read(_bounceIntensity, 0.6f, 0f, 1f);
         internal static float GrabIntensity => Read(_grabIntensity, 0.45f, 0f, 1f);
         internal static float PokeIntensity => Read(_pokeIntensity, 0.75f, 0f, 1f);
         internal static float PokeMinimumDipRatio => Read(_pokeMinimumDipRatio, 0.35f, 0.05f, 0.9f);

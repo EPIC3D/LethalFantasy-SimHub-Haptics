@@ -103,11 +103,11 @@ namespace SimHubTelemetry
             }
         }
 
-        internal static void ScheduleHeartbeatPulse(bool leftSide, bool elevated)
+        internal static void ScheduleHeartbeatPulse(bool leftSide, bool elevated, bool outsideHug = false)
         {
             lock (Sync)
             {
-                if (!_heartbeatEnabled)
+                if (!_heartbeatEnabled && !outsideHug)
                     return;
             }
 
@@ -116,7 +116,7 @@ namespace SimHubTelemetry
 
             lock (Sync)
             {
-                if (!_heartbeatEnabled)
+                if (!_heartbeatEnabled && !outsideHug)
                     return;
 
                 HeartbeatPulses.Add(new HeartbeatPulse(
@@ -186,6 +186,48 @@ namespace SimHubTelemetry
             {
                 _massagePressure = Clamp01(pressure);
                 _massageUpdatedAt = Plugin.GetSessionTimeSeconds();
+            }
+        }
+
+        private static float _pressLeft;
+        private static float _pressRight;
+        private static double _pressUpdatedAt = -1.0;
+        private static float _growl;
+        private static double _growlUpdatedAt = -1.0;
+
+        internal static void ReportPress(float left, float right)
+        {
+            lock (Sync)
+            {
+                _pressLeft = Clamp01(left);
+                _pressRight = Clamp01(right);
+                _pressUpdatedAt = Plugin.GetSessionTimeSeconds();
+            }
+        }
+
+        private static float _crushLow, _crushMid, _crushUp, _crushLeft, _crushRight;
+        private static double _crushUpdatedAt = -1.0;
+
+        // Zone levels times side levels, so one side or one zone can run entirely alone.
+        internal static void ReportCrush(float low, float mid, float up, float left, float right)
+        {
+            lock (Sync)
+            {
+                _crushLow = Clamp01(low);
+                _crushMid = Clamp01(mid);
+                _crushUp = Clamp01(up);
+                _crushLeft = Clamp01(left);
+                _crushRight = Clamp01(right);
+                _crushUpdatedAt = Plugin.GetSessionTimeSeconds();
+            }
+        }
+
+        internal static void ReportGrowl(float strength)
+        {
+            lock (Sync)
+            {
+                _growl = Clamp01(strength);
+                _growlUpdatedAt = Plugin.GetSessionTimeSeconds();
             }
         }
 
@@ -354,6 +396,48 @@ namespace SimHubTelemetry
                 bass = Math.Max(bass, pressure * HapticTuning.FootMassageBassGain);
             }
 
+            // Enclosed by her: mostly low on the back, so a heartbeat on the upper and
+            // mid zones stays readable on top of it.
+            if (now - _pressUpdatedAt < InteractionStaleSeconds)
+            {
+                float left = _pressLeft * HapticTuning.PressIntensity;
+                float right = _pressRight * HapticTuning.PressIntensity;
+                lowerLeft = Math.Max(lowerLeft, left);
+                lowerRight = Math.Max(lowerRight, right);
+                seatLeft = Math.Max(seatLeft, left * 0.6f);
+                seatRight = Math.Max(seatRight, right * 0.6f);
+                midLeft = Math.Max(midLeft, left * 0.4f);
+                midRight = Math.Max(midRight, right * 0.4f);
+            }
+
+            // Tummy growl: an uneven low rumble made of two unrelated slow waves.
+            if (now - _growlUpdatedAt < InteractionStaleSeconds && _growl > 0f)
+            {
+                double wave = 0.65 + 0.2 * Math.Sin(now * 2.0 * Math.PI * 3.1) +
+                    0.15 * Math.Sin(now * 2.0 * Math.PI * 1.3);
+                float rumble = _growl * HapticTuning.GrowlIntensity * (float)wave;
+                AddGrowthZone(rumble, 1.0f, ref lowerLeft, ref lowerRight);
+                AddGrowthZone(rumble, 0.8f, ref seatLeft, ref seatRight);
+                AddGrowthZone(rumble, 0.5f, ref midLeft, ref midRight);
+                bass = Math.Max(bass, rumble * HapticTuning.LiftBassGain);
+            }
+
+            // Crush: may use the full range of every motor.
+            if (now - _crushUpdatedAt < InteractionStaleSeconds)
+            {
+                float left = _crushLeft * HapticTuning.CrushIntensity;
+                float right = _crushRight * HapticTuning.CrushIntensity;
+                seatLeft = Math.Max(seatLeft, left * _crushLow);
+                seatRight = Math.Max(seatRight, right * _crushLow);
+                lowerLeft = Math.Max(lowerLeft, left * _crushLow);
+                lowerRight = Math.Max(lowerRight, right * _crushLow);
+                midLeft = Math.Max(midLeft, left * _crushMid);
+                midRight = Math.Max(midRight, right * _crushMid);
+                upperLeft = Math.Max(upperLeft, left * _crushUp);
+                upperRight = Math.Max(upperRight, right * _crushUp);
+                bass = Math.Max(bass, Math.Max(left, right) * _crushLow * HapticTuning.ImpactBassGain);
+            }
+
             // Each SimHub output receives an independent value in the 0..1 range.
             TelemetryInputs.BassShaker = Clamp01(bass);
             TelemetryInputs.HapticUpperBackLeft = Clamp01(upperLeft);
@@ -390,6 +474,9 @@ namespace SimHubTelemetry
                 _massageUpdatedAt = -1.0;
                 _liftStrength = 0f;
                 _liftUpdatedAt = -1.0;
+                _pressUpdatedAt = -1.0;
+                _growlUpdatedAt = -1.0;
+                _crushUpdatedAt = -1.0;
                 _outputsWereActive = false;
                 TelemetryInputs.BassShaker = 0f;
                 TelemetryInputs.HapticUpperBackLeft = 0f;

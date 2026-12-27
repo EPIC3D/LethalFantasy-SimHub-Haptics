@@ -58,6 +58,11 @@ flowchart TB
 Supports **LethalFantasy beta 1.0.2-1.0.3** (and multiple giantesses at once,
 e.g. the Twins). Version 1.0.0 targeted Alpha v9.1.0.
 
+Optional: the scenes of the
+[Handle With Care](https://github.com/EPIC3D/LethalFantasy-HandleWithCare) mod
+(0.10.0 or 0.11.0) are felt as well, and far steps follow the delayed ground
+shake of RealityCheck.
+
 **LethalFantasy** is made by **LadyAlice** – support the original game on
 [Patreon](https://www.patreon.com/cw/LadyAliceR18). This is an unofficial
 fan-made mod and is not affiliated with or endorsed by the game's creator.
@@ -90,6 +95,22 @@ Short version:
 3. Import `LethalFantasy.simdef` in SimHub.
 4. Import `LethalFantasy-HF8.siprofile` in ShakeIt Motors (or create the two
    Custom Effects by hand) and route the outputs to your motors.
+
+## Free or licensed SimHub?
+
+Both work, and there is nothing to set: the plugin always sends about 64 updates
+a second, and SimHub passes on as many as its edition allows.
+
+| | Free | [Licensed](https://www.simhubdash.com/get-a-license/) |
+| --- | --- | --- |
+| Motor updates a second | 10 | 60 |
+| Strength of the effects | Full | Full |
+| Average delay | About 60 ms | About 16 ms |
+
+You notice it most in short and moving effects: with the licensed edition the
+heartbeat, footsteps, impacts and the waves travelling up the back are sharper and
+steadier. Slow ones such as growth, the lap or the foot massage change little.
+More in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#simhub-edition).
 
 ## Configuration
 

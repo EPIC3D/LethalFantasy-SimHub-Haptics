@@ -15,7 +15,9 @@ namespace SimHubTelemetry
     [BepInPlugin(
         "com.epicopy.copilot.simhubtelemetry",
         "Epicopy + Copilot SimHub Telemetry",
-        "1.3.0")]
+        "1.3.1")]
+    // Optional: only makes sure the mod is loaded first when it is installed.
+    [BepInDependency(HandleWithCareHaptics.ModGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
     {
         private const string SimHubHost = "127.0.0.1";
@@ -81,6 +83,7 @@ namespace SimHubTelemetry
                 HapticMixer.Reset();
                 _harmony = new Harmony("com.epicopy.copilot.simhubtelemetry");
                 _harmony.PatchAll(typeof(Plugin).Assembly);
+                HandleWithCareHaptics.TryBind(_harmony);
 
                 string[] patchedMethods = _harmony.GetPatchedMethods()
                     .Select(method => method.DeclaringType.Name + "." + method.Name)
@@ -119,6 +122,7 @@ namespace SimHubTelemetry
         {
             SetPaused(false);
             InteractionHaptics.ResetAll();
+            HandleWithCareHaptics.Reset();
             HapticMixer.Reset();
             LogDebug("Scene changed to '" + next.name + "'; haptic outputs reset to zero.");
         }

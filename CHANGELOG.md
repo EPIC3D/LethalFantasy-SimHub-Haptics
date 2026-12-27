@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.1 – Compatibility with Handle With Care and RealityCheck
+
+For **LethalFantasy beta 1.0.3** (1.0.2 also works). Tested with SimHub 9.13.15.
+No SimHub profile or `.simdef` change is needed; existing config files keep
+working (new keys are added with defaults).
+
+- Optional support for the **Handle With Care** mod (0.10.0 or 0.11.0): its own
+  scenes are now felt as well. Newer versions of the mod report them through signals
+  made for haptics plugins; for 0.10.0 they are read directly. Without the mod nothing
+  changes. New section `[Haptics - Handle With Care]` with one strength per group.
+- Fixed: with the *RealityCheck* mod and its `QuakeDelay` on, far steps were felt twice,
+  when the foot landed and again when the shake arrived. Now they are felt once, with the
+  shake. Steps that another mod keeps from shaking the ground are no longer felt either.
+- Docs: what SimHub's free and licensed editions make of the effects.
+
 ## 1.3.0
 
 For **LethalFantasy beta 1.0.3** (1.0.2 also works). Tested with SimHub 9.13.8.
