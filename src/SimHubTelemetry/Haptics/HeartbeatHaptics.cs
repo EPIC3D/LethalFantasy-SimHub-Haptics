@@ -228,6 +228,22 @@ namespace SimHubTelemetry
         private static bool _requestedHeldInHug;
         private static double _hugStateChangeRequestedAt;
 
+        // A hug cut short by a scene change never reports its end.
+        internal static void Reset()
+        {
+            _hugRequested = false;
+            _proximityRequested = false;
+            _hugIntroActive = false;
+            _requestedHeldInHug = false;
+            _playerHeldInHug = false;
+            _primaryInstanceId = -1;
+            _lastGamePulseAt = -1.0;
+            _nextPulseOnLeft = true;
+            Instances.Clear();
+            LastPulseStates.Clear();
+            HapticMixer.SetHeartbeatEnabled(false);
+        }
+
         internal static void RequestPlayerHeldInHug(bool isHeld)
         {
             if (_hugRequested == isHeld)

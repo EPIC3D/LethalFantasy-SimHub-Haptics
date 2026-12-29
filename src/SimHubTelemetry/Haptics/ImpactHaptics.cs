@@ -64,9 +64,9 @@ namespace SimHubTelemetry
     internal static class PlayerDamageHaptics
     {
         [HarmonyPrefix]
-        private static void Prefix(object[] __args)
+        private static void Prefix(PlayerDriver __instance, object[] __args)
         {
-            if (__args == null || __args.Length < 2)
+            if (__instance == null || __instance.killed || __args == null || __args.Length < 2)
                 return;
 
             float damage = Convert.ToSingle(__args[0]);
@@ -94,8 +94,10 @@ namespace SimHubTelemetry
     internal static class FlyingStunHaptics
     {
         [HarmonyPrefix]
-        private static void Prefix(Vector3 __0)
+        private static void Prefix(PlayerDriver __instance, Vector3 __0, bool __4)
         {
+            if (!ImpactHaptics.CanBeStunned(__instance, __4))
+                return;
             HapticMixer.ScheduleImpact("Flying stun", HapticTuning.FlyingStunIntensity, 500,
                 ImpactHaptics.GetSideFromDirection(__0),
                 0.85f, 1.0f, 0.85f, 0.70f);
@@ -106,8 +108,10 @@ namespace SimHubTelemetry
     internal static class StunKnockupHaptics
     {
         [HarmonyPrefix]
-        private static void Prefix(Vector3 __0)
+        private static void Prefix(PlayerDriver __instance, Vector3 __0)
         {
+            if (!ImpactHaptics.CanBeStunned(__instance, false))
+                return;
             HapticMixer.ScheduleImpact(
                 "Stun knockback",
                 HapticTuning.StunKnockupIntensity,
@@ -124,8 +128,10 @@ namespace SimHubTelemetry
     internal static class KnockupHaptics
     {
         [HarmonyPrefix]
-        private static void Prefix(Vector3 __0)
+        private static void Prefix(PlayerDriver __instance, Vector3 __0)
         {
+            if (__instance == null || __instance.killed)
+                return;
             HapticMixer.ScheduleImpact(
                 "Knockup",
                 HapticTuning.KnockupIntensity,
@@ -140,6 +146,11 @@ namespace SimHubTelemetry
 
     internal static class ImpactHaptics
     {
+        // The game's own conditions: otherwise it ignores the hit.
+        internal static bool CanBeStunned(PlayerDriver player, bool pierceShrunkImmunity) =>
+            player != null && player.immuneToStun <= 0 && !player.killed &&
+            (!player.shrunk || pierceShrunkImmunity);
+
         internal static float GetSideFromDirection(Vector3 direction)
         {
             Vector3 horizontalDirection = new Vector3(direction.x, 0f, direction.z);

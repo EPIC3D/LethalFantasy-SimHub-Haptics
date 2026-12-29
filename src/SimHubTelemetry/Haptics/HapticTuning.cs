@@ -21,6 +21,7 @@ namespace SimHubTelemetry
         private static ConfigEntry<float> _growthIntensityAt1440Meters;
         private static ConfigEntry<float> _growthIntensityAt23040Meters;
         private static ConfigEntry<float> _growthBassGain;
+        private static ConfigEntry<float> _sizeTingleIntensity;
         private static ConfigEntry<float> _heartbeatBassGain;
         private static ConfigEntry<bool> _bassFootsteps, _bassGrowth, _bassLift, _bassFootMassage, _bassHeartbeat, _bassImpacts;
         private static ConfigEntry<float> _impactBassGain;
@@ -33,6 +34,9 @@ namespace SimHubTelemetry
         private static ConfigEntry<float> _flyingStunIntensity;
         private static ConfigEntry<float> _stunKnockupIntensity;
         private static ConfigEntry<float> _knockupIntensity;
+        private static ConfigEntry<float> _jumpPadIntensity;
+        private static ConfigEntry<float> _fallIntensity;
+        private static ConfigEntry<float> _windLiftIntensity;
 
         private static ConfigEntry<float> _petIntensity;
         private static ConfigEntry<float> _lapIntensity;
@@ -175,6 +179,9 @@ namespace SimHubTelemetry
             _growthIntensityAt23040Meters = config.Bind(
                 "Haptics - Growth", "IntensityAt23040Meters", 1.0f,
                 "Growth intensity cap at 23040 meters (0-1).");
+            _sizeTingleIntensity = config.Bind(
+                "Haptics - Growth", "PlayerSizeTingleIntensity", 0.6f,
+                "Light tingle all over while you shrink or grow back yourself (0-1, 0 = off).");
             _growthBassGain = config.Bind(
                 "Haptics - Growth", "BassGain", 0.18f,
                 "Spare Bass Shaker gain for growth (0-1).");
@@ -220,6 +227,15 @@ namespace SimHubTelemetry
             _stunKnockupIntensity = config.Bind(
                 "Haptics - Impacts", "StunKnockupIntensity", 0.36f,
                 "Normalized stun-knockup pulse strength (0-1).");
+            _windLiftIntensity = config.Bind(
+                "Haptics - Interactions", "WindLiftIntensity", 0.5f,
+                "Waves running up the back while a whirlwind carries you up (0-1, 0 = off).");
+            _fallIntensity = config.Bind(
+                "Haptics - Impacts", "FallIntensity", 0.8f,
+                "Falling and landing, stronger with the speed; hops at normal size stay silent (0-1, 0 = off).");
+            _jumpPadIntensity = config.Bind(
+                "Haptics - Impacts", "JumpPadIntensity", 1.0f,
+                "Being thrown up by a shrink house jump pad; the landing follows the fall (0-1, 0 = off).");
             _knockupIntensity = config.Bind(
                 "Haptics - Impacts", "KnockupIntensity", 0.30f,
                 "Normalized knockup pulse strength (0-1).");
@@ -253,6 +269,10 @@ namespace SimHubTelemetry
         internal static float PlayerDamageIntensity => Read(_playerDamageIntensity, 0.3f, 0f, 1f);
         internal static float FlyingStunIntensity => Read(_flyingStunIntensity, 0.42f, 0f, 1f);
         internal static float StunKnockupIntensity => Read(_stunKnockupIntensity, 0.36f, 0f, 1f);
+        internal static float SizeTingleIntensity => Read(_sizeTingleIntensity, 0.6f, 0f, 1f);
+        internal static float WindLiftIntensity => Read(_windLiftIntensity, 0.5f, 0f, 1f);
+        internal static float FallIntensity => Read(_fallIntensity, 0.8f, 0f, 1f);
+        internal static float JumpPadIntensity => Read(_jumpPadIntensity, 1f, 0f, 1f);
         internal static float KnockupIntensity => Read(_knockupIntensity, 0.3f, 0f, 1f);
 
         internal static float PetIntensity => Read(_petIntensity, 0.50f, 0f, 1f);

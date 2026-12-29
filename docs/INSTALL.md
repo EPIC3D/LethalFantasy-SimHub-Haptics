@@ -31,8 +31,8 @@ so you need the **BepInEx 5.4.x, Windows x64** build.
    <LethalFantasy>\BepInEx\plugins\
    ```
 3. *(Optional)* To start from the default tuning, copy
-   `com.epicopy.copilot.simhubtelemetry.cfg.example` to
-   `<LethalFantasy>\BepInEx\config\com.epicopy.copilot.simhubtelemetry.cfg`
+   `simhubhaptics.cfg.example` to
+   `<LethalFantasy>\BepInEx\config\simhubhaptics.cfg`
    (remove `.example`). If you skip this, the plugin creates the file with
    defaults on first start.
 
@@ -40,7 +40,7 @@ so you need the **BepInEx 5.4.x, Windows x64** build.
 You should see:
 
 ```
-Loading [Epicopy + Copilot SimHub Telemetry 1.3.1]
+Loading [Epicopy + Copilot SimHub Telemetry 1.4.0]
 First SimHub UDP telemetry packet sent (91 bytes).
 Haptic event patches active: Armature.PlayFootstepScreenShake, Giantess.UpdateScale, ...
 SimHub UDP telemetry sender initialized for 127.0.0.1:5000.

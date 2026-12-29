@@ -15,7 +15,7 @@ namespace SimHubTelemetry
     [BepInPlugin(
         "com.epicopy.copilot.simhubtelemetry",
         "Epicopy + Copilot SimHub Telemetry",
-        "1.3.1")]
+        "1.4.0")]
     // Optional: only makes sure the mod is loaded first when it is installed.
     [BepInDependency(HandleWithCareHaptics.ModGuid, BepInDependency.DependencyFlags.SoftDependency)]
     public class Plugin : BaseUnityPlugin
@@ -27,6 +27,9 @@ namespace SimHubTelemetry
         private const double DebugStatusIntervalSeconds = 5.0;
 
         public static ManualLogSource Log;
+
+        // Read by the LethalFantasy Mod Menu, which only knows files named after the ID.
+        public static System.Collections.Generic.IEnumerable<ConfigEntryBase> ModMenuEntries => Settings.Entries;
 
         private static volatile bool _debugLogging;
         private static UdpClient _udpClient;
@@ -44,12 +47,13 @@ namespace SimHubTelemetry
         {
             Log = Logger;
 
-            _debugLogging = Config.Bind(
+            ConfigFile settings = Settings.Open(Paths.ConfigPath, Info.Metadata);
+            _debugLogging = settings.Bind(
                 "Logging",
                 "EnableDebugLogging",
                 false,
                 "Enables periodic UDP sender status logs and packet diagnostics.").Value;
-            HapticTuning.Bind(Config);
+            HapticTuning.Bind(settings);
 
             try
             {
@@ -82,7 +86,7 @@ namespace SimHubTelemetry
 
                 HapticMixer.Reset();
                 _harmony = new Harmony("com.epicopy.copilot.simhubtelemetry");
-                _harmony.PatchAll(typeof(Plugin).Assembly);
+                InstallPatches(_harmony, typeof(Plugin).Assembly);
                 HandleWithCareHaptics.TryBind(_harmony);
 
                 string[] patchedMethods = _harmony.GetPatchedMethods()
@@ -106,6 +110,23 @@ namespace SimHubTelemetry
             }
         }
 
+        // One by one: if a game update removes something, only that effect is lost.
+        internal static void InstallPatches(Harmony harmony, System.Reflection.Assembly assembly)
+        {
+            foreach (Type type in AccessTools.GetTypesFromAssembly(assembly))
+            {
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (Exception ex)
+                {
+                    Log?.LogWarning(type.Name + " is not available with this game version; its effect stays off: " +
+                        (ex.InnerException ?? ex).Message);
+                }
+            }
+        }
+
         private void OnDestroy()
         {
             Log?.LogWarning("BepInEx plugin component was destroyed; sender and mixer continue " +
@@ -122,6 +143,9 @@ namespace SimHubTelemetry
         {
             SetPaused(false);
             InteractionHaptics.ResetAll();
+            HeartbeatHaptics.Reset();
+            JumpPadHaptics.Reset();
+            PlayerSizeHaptics.Reset();
             HandleWithCareHaptics.Reset();
             HapticMixer.Reset();
             LogDebug("Scene changed to '" + next.name + "'; haptic outputs reset to zero.");
@@ -139,6 +163,7 @@ namespace SimHubTelemetry
         {
             bool firstPacketLogged = false;
             bool sendErrorLogged = false;
+            bool mixerErrorLogged = false;
             double nextStatusLogAt = 0.0;
 
             while (_senderRunning)
@@ -146,8 +171,19 @@ namespace SimHubTelemetry
                 // Keep the packet current at 60+ Hz, including between detected events.
                 double sessionTime = _sessionClock.Elapsed.TotalSeconds;
                 bool paused = IsPaused;
-                if (!paused)
-                    HapticMixer.Tick(GetSessionTimeSeconds());
+                try
+                {
+                    if (!paused)
+                        HapticMixer.Tick(GetSessionTimeSeconds());
+                }
+                catch (Exception ex)
+                {
+                    // Never let the sender thread die: the motors would keep their last value.
+                    HapticMixer.Reset();
+                    if (!mixerErrorLogged)
+                        Log?.LogError("Haptic mixer error (logged once): " + ex);
+                    mixerErrorLogged = true;
+                }
                 _telemetryPacket.PacketsCounter++;
                 _telemetryPacket.SessionTimeSeconds = sessionTime;
                 _telemetryPacket.IsSessionPaused = (byte)(paused ? 1 : 0);

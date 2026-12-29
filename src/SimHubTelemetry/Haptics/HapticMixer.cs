@@ -222,6 +222,114 @@ namespace SimHubTelemetry
             }
         }
 
+        // Wind that carries the player up: waves from the seat to the shoulders, one starting
+        // before the last one is gone.
+        private const double WindWaveSeconds = 0.9;
+        private const float WindEaseSeconds = 0.3f;
+        private const double WindHoldSeconds = 0.1;
+        private static double _windStartedAt = -100.0;
+        private static double _windUpdatedAt = -100.0;
+
+        internal static void ReportWind()
+        {
+            bool started;
+            lock (Sync)
+            {
+                double now = Plugin.GetSessionTimeSeconds();
+                started = now - _windUpdatedAt > WindHoldSeconds + WindEaseSeconds;
+                if (started)
+                    _windStartedAt = now;
+                _windUpdatedAt = now;
+            }
+            if (started)
+                Plugin.LogDebug("Carried up by the wind.");
+        }
+
+        private static float GetWind(double now, float zone, float level)
+        {
+            double phase = (now - _windStartedAt) / WindWaveSeconds - zone / 4.0;
+            float crest = (float)(0.5 - 0.5 * Math.Cos(phase * 2.0 * Math.PI));
+            // The wave has to arrive first: nothing ahead of its front.
+            return phase < 0.0 ? 0f : level * HapticTuning.WindLiftIntensity * (0.15f + 0.85f * crest * crest);
+        }
+
+        // Falling: the air rushes past in quick waves from below.
+        private const double FallWaveSeconds = 0.4;
+        private static float _fall;
+        private static double _fallUpdatedAt = -100.0;
+
+        internal static void ReportFall(float hardness)
+        {
+            lock (Sync)
+            {
+                _fall = Clamp01(hardness);
+                _fallUpdatedAt = Plugin.GetSessionTimeSeconds();
+            }
+        }
+
+        private static float GetFall(double now, float zone)
+        {
+            float level = _fall * (1f - SmoothStep((float)(now - _fallUpdatedAt - 0.05) / 0.12f));
+            double wave = 0.5 - 0.5 * Math.Cos((now / FallWaveSeconds - zone / 4.0) * 2.0 * Math.PI);
+            return level * HapticTuning.FallIntensity * (0.2f + 0.4f * (float)wave);
+        }
+
+        // Tingle: a slow build-up while the magic gathers, then full while the size changes.
+        private const double TingleBuildUpSeconds = 1.6;
+        private const float TingleHoldSeconds = 0.1f;
+        private const float TingleFadeSeconds = 0.5f;
+        private static float _tingle;
+        private static bool _tingleUp;
+        private static double _tingleUpdatedAt = -100.0;
+        private static double _tingleBuildUpAt = -100.0;
+
+        internal static void StartTingleBuildUp()
+        {
+            lock (Sync)
+            {
+                _tingleBuildUpAt = Plugin.GetSessionTimeSeconds();
+                _tingleUp = false;
+            }
+        }
+
+        internal static void ReportTingle(float strength, bool growing)
+        {
+            bool started;
+            lock (Sync)
+            {
+                double now = Plugin.GetSessionTimeSeconds();
+                started = now - _tingleUpdatedAt > TingleHoldSeconds + TingleFadeSeconds;
+                _tingle = Math.Max(Clamp01(strength), started ? 0f : _tingle * 0.9f);
+                _tingleUp = growing;
+                _tingleUpdatedAt = now;
+            }
+            if (started)
+                Plugin.LogDebug("Player " + (growing ? "growing" : "shrinking") + ": tingle started.");
+        }
+
+        private static float GetTingle(double now)
+        {
+            float age = (float)(now - _tingleUpdatedAt);
+            float level = _tingle * (1f - SmoothStep((age - TingleHoldSeconds) / TingleFadeSeconds));
+            double gathered = now - _tingleBuildUpAt;
+            if (gathered >= 0.0 && gathered < TingleBuildUpSeconds)
+                level = Math.Max(level, 0.7f * (float)(gathered / TingleBuildUpSeconds));
+            return level;
+        }
+
+        // Every motor flickers on its own, so it feels like many small sparks and not like
+        // one vibration. The band where it is strongest runs along the back.
+        private static float TingleSpark(double now, int motor, float zone, float level)
+        {
+            double speed = 3.1 + 0.37 * motor;
+            double spark = 0.5 + 0.3 * Math.Sin(now * 2.0 * Math.PI * speed + motor * 2.4) +
+                0.2 * Math.Sin(now * 2.0 * Math.PI * (speed * 0.43) + motor * 1.1);
+            double along = (now * 1.6) % 1.0;
+            double distance = Math.Abs((_tingleUp ? along : 1.0 - along) - (zone + 0.5) / 4.0);
+            distance = Math.Min(distance, 1.0 - distance);
+            return level * HapticTuning.SizeTingleIntensity * (float)(spark * (0.6 + 0.4 * (1.0 - 2.0 * distance)));
+        }
+
         internal static void ReportGrowl(float strength)
         {
             lock (Sync)
@@ -422,6 +530,39 @@ namespace SimHubTelemetry
                 bass = Math.Max(bass, rumble * HapticTuning.LiftBassGain);
             }
 
+            float wind = (1f - SmoothStep((float)(now - _windUpdatedAt - WindHoldSeconds) / WindEaseSeconds)) *
+                SmoothStep((float)(now - _windStartedAt) / WindEaseSeconds);
+            if (wind > 0.01f)
+            {
+                AddGrowthZone(GetWind(now, 0f, wind), 1f, ref seatLeft, ref seatRight);
+                AddGrowthZone(GetWind(now, 1f, wind), 1f, ref lowerLeft, ref lowerRight);
+                AddGrowthZone(GetWind(now, 2f, wind), 1f, ref midLeft, ref midRight);
+                AddGrowthZone(GetWind(now, 3f, wind), 1f, ref upperLeft, ref upperRight);
+                bass = Math.Max(bass, GetWind(now, 0f, wind) * HapticTuning.LiftBassGain);
+            }
+
+            if (now - _fallUpdatedAt < InteractionStaleSeconds)
+            {
+                AddGrowthZone(GetFall(now, 0f), 1f, ref seatLeft, ref seatRight);
+                AddGrowthZone(GetFall(now, 1f), 1f, ref lowerLeft, ref lowerRight);
+                AddGrowthZone(GetFall(now, 2f), 1f, ref midLeft, ref midRight);
+                AddGrowthZone(GetFall(now, 3f), 1f, ref upperLeft, ref upperRight);
+            }
+
+            // The player changes size: zones counted from the seat up.
+            float tingle = GetTingle(now);
+            if (tingle > 0.01f)
+            {
+                seatLeft = Math.Max(seatLeft, TingleSpark(now, 0, 0f, tingle));
+                seatRight = Math.Max(seatRight, TingleSpark(now, 1, 0f, tingle));
+                lowerLeft = Math.Max(lowerLeft, TingleSpark(now, 2, 1f, tingle));
+                lowerRight = Math.Max(lowerRight, TingleSpark(now, 3, 1f, tingle));
+                midLeft = Math.Max(midLeft, TingleSpark(now, 4, 2f, tingle));
+                midRight = Math.Max(midRight, TingleSpark(now, 5, 2f, tingle));
+                upperLeft = Math.Max(upperLeft, TingleSpark(now, 6, 3f, tingle));
+                upperRight = Math.Max(upperRight, TingleSpark(now, 7, 3f, tingle));
+            }
+
             // Crush: may use the full range of every motor.
             if (now - _crushUpdatedAt < InteractionStaleSeconds)
             {
@@ -477,6 +618,10 @@ namespace SimHubTelemetry
                 _pressUpdatedAt = -1.0;
                 _growlUpdatedAt = -1.0;
                 _crushUpdatedAt = -1.0;
+                _windUpdatedAt = -100.0;
+                _fallUpdatedAt = -100.0;
+                _tingleUpdatedAt = -100.0;
+                _tingleBuildUpAt = -100.0;
                 _outputsWereActive = false;
                 TelemetryInputs.BassShaker = 0f;
                 TelemetryInputs.HapticUpperBackLeft = 0f;

@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 – Shrinking, falling, jump pads, wind, and fixes
+
+For **LethalFantasy beta 1.0.3**. Tested with SimHub 9.13.15. No SimHub profile or
+`.simdef` change is needed.
+
+- **Settings file:** now `BepInEx\config\simhubhaptics.cfg`. The old
+  `com.epicopy.copilot.simhubtelemetry.cfg` is renamed at the first start, with your
+  settings.
+- New: the jump pads in the shrink house: a push when one throws you up, and the landing
+  after it. New setting `[Haptics - Impacts] JumpPadIntensity` (default 1.0, 0 = off).
+- New: whirlwinds that carry you up: waves running up the back for as long as they lift
+  you. New setting `[Haptics - Interactions] WindLiftIntensity` (default 0.5, 0 = off).
+- New: falling and landing, stronger the faster you fall. Hops at normal size stay silent;
+  shrunk you feel them lightly. New setting `[Haptics - Impacts] FallIntensity`
+  (default 0.8, 0 = off).
+- New: a light tingle over the whole body while you shrink and grow back. New setting
+  `[Haptics - Growth] PlayerSizeTingleIntensity` (default 0.6, 0 = off).
+- Fixed: the start of the menu pickup could be cut out of the lift effect.
+- Fixed: knockbacks and damage that the game ignores (you are immune) are no longer felt.
+- Fixed: a hug cut short by loading a scene could keep other heartbeats silent afterwards.
+- More robust: if a game update breaks one event, only that effect is lost, not the
+  whole plugin.
+- The package lists the game versions it was tested with (`game-versions.txt`), and
+  releases are signed from now on, for the LethalFantasy Mod Manager.
+
 ## 1.3.1 – Compatibility with Handle With Care and RealityCheck
 
 For **LethalFantasy beta 1.0.3** (1.0.2 also works). Tested with SimHub 9.13.15.

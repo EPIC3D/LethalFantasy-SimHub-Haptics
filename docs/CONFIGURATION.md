@@ -1,8 +1,11 @@
 # Configuration and event behaviour
 
 The plugin creates or updates
-`<LethalFantasy>\BepInEx\config\com.epicopy.copilot.simhubtelemetry.cfg` on
+`<LethalFantasy>\BepInEx\config\simhubhaptics.cfg` on
 start. Edit it while the game is closed, then restart the game.
+
+Up to 1.3.1 the file was called `com.epicopy.copilot.simhubtelemetry.cfg`. It is
+renamed at the first start, with your settings.
 
 ## Settings
 
@@ -25,6 +28,7 @@ IntensityAt90Meters = 0.05   # 0..1
 IntensityAt1440Meters = 0.5  # 0..1
 IntensityAt23040Meters = 1   # 0..1
 BassGain = 0.18              # 0..1
+PlayerSizeTingleIntensity = 0.6 # 0..1, you shrinking or growing back
 
 [Haptics - Heartbeat]
 MotorIntensity = 0.28        # 0..1, normal heartbeat
@@ -38,6 +42,8 @@ PlayerDamageIntensity = 0.3
 FlyingStunIntensity = 0.42
 StunKnockupIntensity = 0.36
 KnockupIntensity = 0.3
+JumpPadIntensity = 1
+FallIntensity = 0.8
 
 [Haptics - Interactions]
 PetIntensity = 0.5                     # 0..1
@@ -60,6 +66,7 @@ LiftBassGain = 0.5                     # 0..1
 LiftAccelerationForFullResponse = 4    # m/s^2
 LiftMaxPlausibleAcceleration = 20      # m/s^2, above = scene transition
 LiftTeleportDistance = 1.5             # m per frame, above = camera cut
+WindLiftIntensity = 0.5                # 0..1
 
 [Haptics - Handle With Care]
 # only used with that mod, all 0..1, 0 = off
@@ -144,6 +151,14 @@ Patches in `ImpactHaptics.cs`:
 - Trap explosion – moderate pulse toward the trap's side.
 - Successful stomp hit – stronger pulse toward the giantess' foot.
 - Player damage – directionless pulse.
+- Whirlwind carrying you up (`WindLiftHaptics.cs`) – waves running from the seat to the
+  shoulders for as long as it lifts you.
+- You shrinking or growing back (`PlayerSizeHaptics.cs`) – a light tingle over the
+  whole body while your size changes, down the back when shrinking, up when growing.
+- Shrink house jump pad (`JumpPadHaptics.cs`) – a push from below, then a landing
+  as hard as the fall.
+- Falling and landing (`FallHaptics.cs`) – air rushing past and the landing, by fall speed
+  compared with your own jump. Hops at normal size stay silent, shrunk you feel them lightly.
 - Flying stun, stun knockup, knockup – pulse in the direction of the launch vector.
 
 ### Interactions (Akipo events and menu pickup)

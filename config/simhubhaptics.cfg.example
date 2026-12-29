@@ -16,6 +16,7 @@ IntensityAt90Meters = 0.05
 IntensityAt1440Meters = 0.5
 IntensityAt23040Meters = 1
 BassGain = 0.18
+PlayerSizeTingleIntensity = 0.6
 
 [Haptics - Heartbeat]
 MotorIntensity = 0.28
@@ -29,6 +30,8 @@ PlayerDamageIntensity = 0.3
 FlyingStunIntensity = 0.42
 StunKnockupIntensity = 0.36
 KnockupIntensity = 0.3
+JumpPadIntensity = 1.0
+FallIntensity = 0.8
 
 [Haptics - Interactions]
 PetIntensity = 0.5
@@ -51,6 +54,7 @@ LapIdleBreathSeconds = 4
 GrabIntensity = 0.45
 PokeIntensity = 0.75
 PokeMinimumDipRatio = 0.35
+WindLiftIntensity = 0.5
 
 [Haptics - Handle With Care]
 BounceIntensity = 0.6

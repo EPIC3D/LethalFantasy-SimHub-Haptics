@@ -25,11 +25,13 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item (Join-Path $root 'src\SimHubTelemetry\bin\Release\netstandard2.1\SimHubTelemetry.dll') $stage
 Copy-Item (Join-Path $root 'simhub\LethalFantasy.simdef') $stage
 Copy-Item (Join-Path $root 'simhub\LethalFantasy-HF8.siprofile') $stage
-Copy-Item (Join-Path $root 'config\com.epicopy.copilot.simhubtelemetry.cfg.example') $stage
+Copy-Item (Join-Path $root 'config\simhubhaptics.cfg.example') $stage
 Copy-Item (Join-Path $root 'docs\INSTALL.md') $stage
 Copy-Item (Join-Path $root 'docs\CONFIGURATION.md') $stage
 Copy-Item (Join-Path $root 'CHANGELOG.md') $stage
 Copy-Item (Join-Path $root 'LICENSE') $stage
+# Read by the LethalFantasy Mod Manager; check it at each release
+Copy-Item (Join-Path $root 'game-versions.txt') $stage
 
 $zip = Join-Path $dist "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }

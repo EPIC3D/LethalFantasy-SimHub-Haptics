@@ -146,6 +146,9 @@ namespace SimHubTelemetry
 
         private static readonly LiftMeter CameraMeter = new LiftMeter();
         private static readonly LiftMeter BodyMeter = new LiftMeter();
+        // In the menu pickup only her hand is measured, which no scene cut can move; its
+        // quick start would otherwise be dropped as one.
+        private static readonly LiftMeter HandMeter = new LiftMeter(dropCuts: false);
         private static Transform _liftSource;
         private static int _liftFrame = -1;
 
@@ -163,6 +166,7 @@ namespace SimHubTelemetry
             else
                 CameraMeter.Reset();
 
+            LiftMeter bodyMeter = mode == LiftSource.HoldingHand ? HandMeter : BodyMeter;
             float body = 0f;
             if (mode != LiftSource.Camera && animator != null)
             {
@@ -172,10 +176,10 @@ namespace SimHubTelemetry
                 if (source != _liftSource)
                 {
                     _liftSource = source;
-                    BodyMeter.Reset();
+                    bodyMeter.Reset();
                 }
                 if (source != null)
-                    body = BodyMeter.Update(source.position, dt);
+                    body = bodyMeter.Update(source.position, dt);
             }
             else
             {
@@ -214,6 +218,7 @@ namespace SimHubTelemetry
             _liftSource = null;
             CameraMeter.Reset();
             BodyMeter.Reset();
+            HandMeter.Reset();
             HapticMixer.ReportLift(0f, 0f);
         }
 

@@ -49,6 +49,10 @@ flowchart TB
 | Growth | A rising wave that follows the giantess' actual growth rate and size |
 | Heartbeat | Alternating left/right beats while you are held in a hug, following the game's own normal / flustered rhythm |
 | Stomp hit, trap explosion, damage, knockback | Directional impact pulses |
+| Shrinking and growing back yourself | A light tingle over the whole body |
+| Whirlwind lifting you | Waves running up the back, again and again |
+| Jump pads in the shrink house | A push from below, and the landing after the flight |
+| Falling | Air rushing past, and a landing as hard as the fall |
 | Pet (head stroking) | Upper-back motors following the stroking hand between the shoulders |
 | Lap | A gentle top-to-bottom caress wave, and a soft breathing swell while resting |
 | Foot massage | Whole-body pressure swells; step and crush hits |
@@ -80,8 +84,9 @@ Get the ready-to-use package from the
 - `SimHubTelemetry.dll` – the BepInEx plugin
 - `LethalFantasy.simdef` – the SimHub game definition
 - `LethalFantasy-HF8.siprofile` – example ShakeIt Motors profile (8-motor effects)
-- `com.epicopy.copilot.simhubtelemetry.cfg.example` – optional tuning template
+- `simhubhaptics.cfg.example` – optional tuning template
 - `INSTALL.md` – the installation guide
+- `game-versions.txt` – the game versions the release was tested with
 
 ## Installation
 
@@ -115,7 +120,7 @@ More in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#simhub-edition).
 ## Configuration
 
 All strengths, zone gains and timings can be tuned in
-`<LethalFantasy>\BepInEx\config\com.epicopy.copilot.simhubtelemetry.cfg`.
+`<LethalFantasy>\BepInEx\config\simhubhaptics.cfg`.
 See **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** for every setting and
 for a detailed description of how each event is calculated.
 
