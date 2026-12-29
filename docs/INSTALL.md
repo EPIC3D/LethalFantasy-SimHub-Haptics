@@ -40,7 +40,8 @@ so you need the **BepInEx 5.4.x, Windows x64** build.
 You should see:
 
 ```
-Loading [Epicopy + Copilot SimHub Telemetry 1.4.0]
+Loading [SimHub Haptics 1.4.0]
+SimHub Telemetry plugin (SimHubTelemetry.dll) loaded.
 First SimHub UDP telemetry packet sent (91 bytes).
 Haptic event patches active: Armature.PlayFootstepScreenShake, Giantess.UpdateScale, ...
 SimHub UDP telemetry sender initialized for 127.0.0.1:5000.
@@ -154,7 +155,7 @@ edition the effects are more precise, see
 | Problem | Check |
 | --- | --- |
 | No `BepInEx\LogOutput.log` | BepInEx is not installed in the game folder, or it is the wrong (x86 / BepInEx 6) build. |
-| Log has no `SimHub Telemetry` lines | `SimHubTelemetry.dll` is not in `BepInEx\plugins`. |
+| Log has no `SimHub Haptics` lines | `SimHubTelemetry.dll` is not in `BepInEx\plugins`. |
 | `Harmony loaded, but no game event patches were installed` | Game version not supported by this plugin version. |
 | SimHub does not detect the game | Definition not imported, or process name / port differ. |
 | Game detected but no vibration | Custom Effect formulas or output routing in ShakeIt. Use SimHub's telemetry viewer to confirm the `Custom_Haptic...` values change. |

@@ -14,7 +14,7 @@ namespace SimHubTelemetry
 {
     [BepInPlugin(
         "com.epicopy.copilot.simhubtelemetry",
-        "Epicopy + Copilot SimHub Telemetry",
+        "SimHub Haptics",
         "1.4.0")]
     // Optional: only makes sure the mod is loaded first when it is installed.
     [BepInDependency(HandleWithCareHaptics.ModGuid, BepInDependency.DependencyFlags.SoftDependency)]
@@ -46,6 +46,9 @@ namespace SimHubTelemetry
         private void Awake()
         {
             Log = Logger;
+            // Keep these words: the LethalFantasy Mod Manager looks for "SimHub Telemetry" in
+            // the log to see that the mod was loaded (it was the plugin's name up to 1.3.1).
+            Log.LogInfo("SimHub Telemetry plugin (SimHubTelemetry.dll) loaded.");
 
             ConfigFile settings = Settings.Open(Paths.ConfigPath, Info.Metadata);
             _debugLogging = settings.Bind(

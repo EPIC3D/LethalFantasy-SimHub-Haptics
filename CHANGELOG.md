@@ -8,6 +8,8 @@ For **LethalFantasy beta 1.0.3**. Tested with SimHub 9.13.15. No SimHub profile 
 - **Settings file:** now `BepInEx\config\simhubhaptics.cfg`. The old
   `com.epicopy.copilot.simhubtelemetry.cfg` is renamed at the first start, with your
   settings.
+- **Name:** the log and the Mod Menu now show the plugin as `SimHub Haptics`. The file is
+  still `SimHubTelemetry.dll`.
 - New: the jump pads in the shrink house: a push when one throws you up, and the landing
   after it. New setting `[Haptics - Impacts] JumpPadIntensity` (default 1.0, 0 = off).
 - New: whirlwinds that carry you up: waves running up the back for as long as they lift
