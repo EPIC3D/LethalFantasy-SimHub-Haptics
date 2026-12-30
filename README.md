@@ -1,4 +1,13 @@
-<p align="center"><img src="docs/images/logo/simhub_haptics_banner.svg" alt="SimHub Haptics" width="600"></p>
+<p align="center">
+  <img src="docs/images/logo/simhub_haptics_banner.svg" alt="LethalFantasy SimHub Haptics" width="600">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-SimHub-Haptics/total?color=green&label=Total%20Downloads" alt="Total Downloads">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-SimHub-Haptics/latest/total?color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+</p>
+
+<br>
 
 # LethalFantasy SimHub Haptics
 
