@@ -5,7 +5,7 @@ still work with it, or only in part.
 
 | Mod version | Works with game version | Notes |
 |---|---|---|
-| 1.4.0 | 1.0.3 | |
+| 1.4.0 | 1.0.3, 1.0.4 | With 1.0.4 the effect for landing from a jump pad stays off. |
 | 1.3.1 | 1.0.2, 1.0.3 | |
 | 1.3.0 | 1.0.2, 1.0.3 | |
 | 1.2.0 | 1.0.2 | |
